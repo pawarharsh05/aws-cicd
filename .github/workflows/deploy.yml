@@ -29,8 +29,9 @@ jobs:
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_KEY }}
           script: |
-            sudo rm -rf /var/www/html/*
-            sudo cp /home/ubuntu/aws-cicd/index.html /var/www/html/
-            sudo cp -r /home/ubuntu/aws-cicd/css /var/www/html/
-            sudo cp -r /home/ubuntu/aws-cicd/js /var/www/html/
+            sudo rm -rf ${{ secrets.TARGET_DIR }}/*
+            sudo cp /home/ubuntu/aws-cicd/index.html ${{ secrets.TARGET_DIR }}/
+            sudo cp -r /home/ubuntu/aws-cicd/css ${{ secrets.TARGET_DIR }}/
+            sudo cp -r /home/ubuntu/aws-cicd/js ${{ secrets.TARGET_DIR }}/
             sudo systemctl restart nginx
+            sudo systemctl status nginx --no-pager
