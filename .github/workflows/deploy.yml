@@ -1,11 +1,11 @@
 name: Deploy Portfolio
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - master
     paths:
-      - '.github/workflows/deploy.yml'
       - 'index.html'
       - 'css/**'
       - 'js/**'
