@@ -1,20 +1,22 @@
 name: Deploy Portfolio
 
 on:
+  # Manual-only while AWS account access is unavailable.
+  # Confirm the account and EC2 target are active before deployment.
   workflow_dispatch:
-  push:
-    branches:
-      - master
-    paths:
-      - 'index.html'
-      - 'css/**'
-      - 'js/**'
+    inputs:
+      confirm_aws_account_active:
+        description: "Confirm AWS account is active and EC2 access/secrets are ready"
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   deploy:
+    if: inputs.confirm_aws_account_active
     runs-on: ubuntu-latest
 
     steps:
