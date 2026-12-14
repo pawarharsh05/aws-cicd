@@ -21,9 +21,20 @@ pip install -r requirements.txt
 python app.py
 ```
 
+## Validate changes
+
+Run the repository's checks before opening a pull request:
+
+```bash
+python -m unittest discover -s tests -v
+python scripts/validate_site.py
+```
+
+The validation workflow runs on pushes and pull requests targeting `master`. It checks the local HTML asset references and executes the unit tests.
+
 ## Deploy to Amazon EC2
 
-The GitHub Actions workflow in `.github/workflows/deploy.yml` runs on pushes to `master`. It transfers the website files to an EC2 host over SSH/SCP, copies them into the configured Nginx web root, and restarts Nginx.
+The GitHub Actions workflow in `.github/workflows/deploy.yml` is manual-only. It transfers the website files to an EC2 host over SSH/SCP, copies them into the configured Nginx web root, and restarts Nginx.
 
 Configure these repository Actions secrets before enabling deployment:
 
@@ -32,19 +43,36 @@ Configure these repository Actions secrets before enabling deployment:
 - `EC2_KEY`: private SSH key used by the workflow.
 - `TARGET_DIR`: Nginx document root on the instance.
 
-Keep private keys and deployment credentials in GitHub Actions secrets. Never commit them to the repository.
+Keep private keys and deployment credentials in GitHub Actions secrets. Never commit them to the repository. The deployment workflow has a confirmation input and should only be run after checking the target account, instance, and document root.
 
 ## Project structure
 
 ```text
 .
-├── .github/workflows/deploy.yml
+├── .github/workflows/     # Validation and manual deployment workflows
 ├── app.py                 # Optional Flask preview server
+├── css/styles.css         # Site styles
+├── docs/                  # Architecture and operational runbooks
 ├── index.html             # Portfolio page
-├── css/styles.css
-├── js/script.js
+├── js/script.js           # Browser interactions
+├── scripts/               # Repository validation tools
+├── tests/                 # Unit tests
 └── requirements.txt       # Flask preview dependency
 ```
+
+## Operational documentation
+
+- [Deployment runbook](docs/deployment-runbook.md)
+- [Deployment architecture](docs/architecture.md)
+- [AWS prerequisites](docs/aws-prerequisites.md)
+- [Deployment checklist](docs/deployment-checklist.md)
+- [Secrets management](docs/secrets-management.md)
+- [Troubleshooting](docs/troubleshooting.md)
+- [Operations and monitoring](docs/operations-monitoring.md)
+- [Rollback guide](docs/rollback-guide.md)
+- [Release process](docs/release-process.md)
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local development and validation instructions, and [SECURITY.md](SECURITY.md) for security reporting guidance.
 
 ## Featured project areas
 
@@ -52,4 +80,4 @@ The portfolio highlights SecureRAG, secure software supply-chain automation, Ama
 
 ## Deployment notes
 
-The EC2 workflow currently copies static website assets and restarts Nginx; it does not deploy the Flask preview server. The workflow requires a reachable EC2 instance, a correctly configured SSH key, and an existing Nginx document root.
+The EC2 workflow currently copies static website assets and restarts Nginx; it does not deploy the Flask preview server. The workflow requires a reachable EC2 instance, a correctly configured SSH key, and an existing Nginx document root. It currently does not implement automated backups or rollback.
