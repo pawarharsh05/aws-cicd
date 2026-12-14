@@ -1,0 +1,69 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from scripts.validate_site import validate_site
+
+
+class ValidateSiteTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp_dir = TemporaryDirectory()
+        self.root = Path(self.temp_dir.name)
+
+    def tearDown(self) -> None:
+        self.temp_dir.cleanup()
+
+    def write(self, relative_path: str, content: str) -> None:
+        target = self.root / relative_path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+
+    def test_valid_local_assets_and_external_links_pass(self) -> None:
+        self.write("index.html", """
+            <html>
+              <head><link rel="stylesheet" href="css/site.css"></head>
+              <body>
+                <img src="images/avatar.png">
+                <a href="https://example.com">External</a>
+                <a href="#contact">Section</a>
+                <a href="mailto:hello@example.com">Email</a>
+              </body>
+            </html>
+        """)
+        self.write("css/site.css", "body { margin: 0; }")
+        self.write("images/avatar.png", "test fixture")
+
+        self.assertEqual(validate_site(self.root), [])
+
+    def test_missing_local_asset_is_reported(self) -> None:
+        self.write("index.html", '<script src="js/missing.js"></script>')
+
+        issues = validate_site(self.root)
+
+        self.assertEqual(len(issues), 1)
+        self.assertIn("missing local src", issues[0])
+        self.assertIn("js/missing.js", issues[0])
+
+    def test_parent_directory_reference_is_rejected(self) -> None:
+        self.write("index.html", '<a href="../outside.html">Outside</a>')
+
+        issues = validate_site(self.root)
+
+        self.assertEqual(len(issues), 1)
+        self.assertIn("escapes the site root", issues[0])
+
+    def test_directory_reference_uses_index_html(self) -> None:
+        self.write("index.html", '<a href="docs/">Docs</a>')
+        self.write("docs/index.html", "<h1>Docs</h1>")
+
+        self.assertEqual(validate_site(self.root), [])
+
+    def test_missing_root_html_is_reported(self) -> None:
+        issues = validate_site(self.root)
+
+        self.assertEqual(len(issues), 1)
+        self.assertIn("No root-level HTML files", issues[0])
+
+
+if __name__ == "__main__":
+    unittest.main()
