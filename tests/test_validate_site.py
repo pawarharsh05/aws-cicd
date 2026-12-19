@@ -108,5 +108,15 @@ class ValidateSiteTests(unittest.TestCase):
 
         self.assertEqual(validate_site(self.root), [])
 
+    def test_each_root_html_document_is_validated(self) -> None:
+        self.write("index.html", '<link href="css/missing.css" rel="stylesheet">')
+        self.write("about.html", '<script src="js/missing.js"></script>')
+
+        issues = validate_site(self.root)
+
+        self.assertEqual(len(issues), 2)
+        self.assertTrue(any("index.html" in issue for issue in issues))
+        self.assertTrue(any("about.html" in issue for issue in issues))
+
 if __name__ == "__main__":
     unittest.main()
