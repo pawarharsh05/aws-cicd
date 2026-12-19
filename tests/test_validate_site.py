@@ -64,6 +64,11 @@ class ValidateSiteTests(unittest.TestCase):
         self.assertEqual(len(issues), 1)
         self.assertIn("No root-level HTML files", issues[0])
 
+    def test_root_relative_asset_reference_uses_site_root(self) -> None:
+        self.write("index.html", '<link rel="stylesheet" href="/css/site.css">')
+        self.write("css/site.css", "body { color: black; }")
+
+        self.assertEqual(validate_site(self.root), [])
 
 if __name__ == "__main__":
     unittest.main()
