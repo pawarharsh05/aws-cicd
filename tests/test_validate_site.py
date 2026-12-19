@@ -76,5 +76,14 @@ class ValidateSiteTests(unittest.TestCase):
 
         self.assertEqual(validate_site(self.root), [])
 
+    def test_missing_directory_index_is_reported(self) -> None:
+        self.write("index.html", '<a href="docs/">Docs</a>')
+        (self.root / "docs").mkdir()
+
+        issues = validate_site(self.root)
+
+        self.assertEqual(len(issues), 1)
+        self.assertIn("missing local href", issues[0])
+
 if __name__ == "__main__":
     unittest.main()
