@@ -70,5 +70,11 @@ class ValidateSiteTests(unittest.TestCase):
 
         self.assertEqual(validate_site(self.root), [])
 
+    def test_url_encoded_local_asset_path_is_resolved(self) -> None:
+        self.write("index.html", '<img src="images/avatar%20one.png">')
+        self.write("images/avatar one.png", "test fixture")
+
+        self.assertEqual(validate_site(self.root), [])
+
 if __name__ == "__main__":
     unittest.main()
