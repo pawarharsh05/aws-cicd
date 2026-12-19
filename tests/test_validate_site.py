@@ -97,5 +97,10 @@ class ValidateSiteTests(unittest.TestCase):
         self.assertEqual(len(issues), 1)
         self.assertIn("escapes the site root", issues[0])
 
+    def test_protocol_relative_external_url_is_ignored(self) -> None:
+        self.write("index.html", '<a href="//example.com/docs">External</a>')
+
+        self.assertEqual(validate_site(self.root), [])
+
 if __name__ == "__main__":
     unittest.main()
