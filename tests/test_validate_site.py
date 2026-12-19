@@ -118,5 +118,13 @@ class ValidateSiteTests(unittest.TestCase):
         self.assertTrue(any("index.html" in issue for issue in issues))
         self.assertTrue(any("about.html" in issue for issue in issues))
 
+    def test_encoded_parent_directory_traversal_is_rejected(self) -> None:
+        self.write("index.html", '<a href="%2e%2e/outside.html">Outside</a>')
+
+        issues = validate_site(self.root)
+
+        self.assertEqual(len(issues), 1)
+        self.assertIn("escapes the site root", issues[0])
+
 if __name__ == "__main__":
     unittest.main()
