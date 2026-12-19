@@ -102,5 +102,11 @@ class ValidateSiteTests(unittest.TestCase):
 
         self.assertEqual(validate_site(self.root), [])
 
+    def test_query_and_fragment_do_not_change_local_asset_lookup(self) -> None:
+        self.write("index.html", '<script src="js/app.js?v=2#init"></script>')
+        self.write("js/app.js", "console.log('ready');")
+
+        self.assertEqual(validate_site(self.root), [])
+
 if __name__ == "__main__":
     unittest.main()
