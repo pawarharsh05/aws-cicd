@@ -85,5 +85,17 @@ class ValidateSiteTests(unittest.TestCase):
         self.assertEqual(len(issues), 1)
         self.assertIn("missing local href", issues[0])
 
+    def test_symlink_that_targets_outside_site_root_is_rejected(self) -> None:
+        with TemporaryDirectory() as outside_dir:
+            outside_file = Path(outside_dir) / "outside.html"
+            outside_file.write_text("<h1>Outside</h1>", encoding="utf-8")
+            (self.root / "linked.html").symlink_to(outside_file)
+            self.write("index.html", '<a href="linked.html">Linked page</a>')
+
+            issues = validate_site(self.root)
+
+        self.assertEqual(len(issues), 1)
+        self.assertIn("escapes the site root", issues[0])
+
 if __name__ == "__main__":
     unittest.main()
