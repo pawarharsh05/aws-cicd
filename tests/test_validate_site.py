@@ -126,5 +126,36 @@ class ValidateSiteTests(unittest.TestCase):
         self.assertEqual(len(issues), 1)
         self.assertIn("escapes the site root", issues[0])
 
+    def test_all_local_srcset_candidates_are_validated(self) -> None:
+        self.write(
+            "index.html",
+            '<img srcset="images/small.png 1x, images/large.png 2x">',
+        )
+        self.write("images/small.png", "small image")
+
+        issues = validate_site(self.root)
+
+        self.assertEqual(len(issues), 1)
+        self.assertIn("missing local srcset", issues[0])
+        self.assertIn("images/large.png", issues[0])
+
+    def test_data_url_in_srcset_is_ignored_and_local_candidate_is_checked(self) -> None:
+        self.write(
+            "index.html",
+            '<img srcset="data:image/svg+xml,%3Csvg%3E 1x, images/large.png 2x">',
+        )
+        self.write("images/large.png", "large image")
+
+        self.assertEqual(validate_site(self.root), [])
+
+    def test_srcset_parent_directory_reference_is_rejected(self) -> None:
+        self.write("index.html", '<img srcset="../outside.png 2x">')
+
+        issues = validate_site(self.root)
+
+        self.assertEqual(len(issues), 1)
+        self.assertIn("srcset escapes the site root", issues[0])
+
+
 if __name__ == "__main__":
     unittest.main()
