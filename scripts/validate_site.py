@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that local href and src references in root HTML files exist."""
+"""Check that local href, src, and srcset references in root HTML files exist."""
 
 from __future__ import annotations
 
@@ -16,10 +16,53 @@ class AssetReferenceParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.references: list[tuple[str, str]] = []
 
+    @staticmethod
+    def _srcset_urls(value: str) -> list[str]:
+        """Extract candidate URLs while preserving commas inside data URLs."""
+        urls: list[str] = []
+        index = 0
+
+        while index < len(value):
+            # Skip separators and ASCII whitespace before the next candidate.
+            while index < len(value) and (value[index].isspace() or value[index] == ","):
+                index += 1
+            if index >= len(value):
+                break
+
+            start = index
+            while index < len(value) and not value[index].isspace():
+                index += 1
+
+            url = value[start:index].rstrip(",")
+            if url:
+                urls.append(url)
+
+            # Skip descriptors (for example, 1x or 800w) through the next
+            # comma. Commas inside a parenthesized descriptor are not separators.
+            parentheses = 0
+            while index < len(value):
+                char = value[index]
+                if char == "(":
+                    parentheses += 1
+                elif char == ")" and parentheses:
+                    parentheses -= 1
+                elif char == "," and parentheses == 0:
+                    index += 1
+                    break
+                index += 1
+
+        return urls
+
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         for attribute, value in attrs:
-            if attribute in {"href", "src"} and value:
+            if not value:
+                continue
+            if attribute in {"href", "src"}:
                 self.references.append((attribute, value.strip()))
+            elif attribute == "srcset":
+                self.references.extend(
+                    ("srcset", candidate) for candidate in self._srcset_urls(value)
+                )
 
 
 def validate_site(root: Path) -> list[str]:
