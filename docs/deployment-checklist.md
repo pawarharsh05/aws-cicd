@@ -9,7 +9,8 @@ Use this checklist for each manual production deployment.
 - [ ] Confirm the AWS account and EC2 target are correct.
 - [ ] Confirm the instance is reachable and Nginx is healthy.
 - [ ] Verify `EC2_HOST`, `EC2_USER`, `EC2_KEY`, and `TARGET_DIR` are configured.
-- [ ] Confirm `TARGET_DIR` is the exact document root, not a parent or home directory.
+- [ ] Confirm `TARGET_DIR` is an existing document root below `/var/www/`, not `/var/www` itself or a parent directory.
+- [ ] Confirm the resolved document-root path remains below `/var/www/` (the workflow checks this before deletion).
 - [ ] Back up the current site content and retain the backup until verification is complete.
 - [ ] Review the remote deletion and copy commands in `.github/workflows/deploy.yml`.
 - [ ] Confirm that a production deployment is approved.
