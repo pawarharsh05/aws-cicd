@@ -10,6 +10,20 @@ BASE_DIR = Path(__file__).resolve().parent
 app = Flask(__name__, static_folder=None)
 
 
+@app.after_request
+def add_preview_security_headers(response):
+    """Apply baseline browser security headers to every preview response."""
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault(
+        "Referrer-Policy", "strict-origin-when-cross-origin"
+    )
+    response.headers.setdefault(
+        "Permissions-Policy", "camera=(), geolocation=(), microphone=()"
+    )
+    return response
+
+
 @app.get("/")
 def home():
     return send_from_directory(BASE_DIR, "index.html")
