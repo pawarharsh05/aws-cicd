@@ -23,9 +23,12 @@ python app.py
 
 ## Validate changes
 
-Run the repository's checks before opening a pull request:
+Create a virtual environment, install the preview-server dependencies, and run the repository checks before opening a pull request:
 
 ```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 python scripts/validate_site.py
 ```
