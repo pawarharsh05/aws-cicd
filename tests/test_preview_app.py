@@ -12,7 +12,7 @@ class PreviewAppTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("text/html", response.content_type)
-        self.assertIn(b"<!DOCTYPE html", response.data[:200].upper())
+        self.assertIn(b"<!DOCTYPE HTML", response.data[:200].upper())
 
     def test_css_asset_is_served(self) -> None:
         response = self.client.get("/css/styles.css")
