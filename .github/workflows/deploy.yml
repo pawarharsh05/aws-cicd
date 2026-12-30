@@ -13,6 +13,11 @@ on:
 permissions:
   contents: read
 
+# Do not let overlapping manual runs replace one another on the same EC2 host.
+concurrency:
+  group: portfolio-ec2-deploy
+  cancel-in-progress: false
+
 jobs:
   deploy:
     if: inputs.confirm_aws_account_active
