@@ -33,7 +33,7 @@ python -m unittest discover -s tests -v
 python scripts/validate_site.py
 ```
 
-The validation workflow runs on pushes and pull requests targeting `master`. It checks the local HTML asset references and executes the unit tests.
+The validation workflow runs on pushes and pull requests targeting `master`. It checks local HTML references in `href`, `src`, `srcset`, video `poster`, and object `data` attributes, then executes the unit tests. External URLs are not fetched.
 
 ## Deploy to Amazon EC2
 

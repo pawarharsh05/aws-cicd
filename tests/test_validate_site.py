@@ -157,5 +157,39 @@ class ValidateSiteTests(unittest.TestCase):
         self.assertIn("srcset escapes the site root", issues[0])
 
 
+    def test_video_poster_asset_is_validated(self) -> None:
+        self.write("index.html", '<video poster="media/preview.jpg"></video>')
+        self.write("media/preview.jpg", "poster fixture")
+
+        self.assertEqual(validate_site(self.root), [])
+
+    def test_missing_video_poster_is_reported(self) -> None:
+        self.write("index.html", '<video poster="media/missing.jpg"></video>')
+
+        issues = validate_site(self.root)
+
+        self.assertEqual(len(issues), 1)
+        self.assertIn("missing local poster", issues[0])
+
+    def test_object_data_asset_is_validated(self) -> None:
+        self.write("index.html", '<object data="media/diagram.svg"></object>')
+        self.write("media/diagram.svg", "<svg></svg>")
+
+        self.assertEqual(validate_site(self.root), [])
+
+    def test_missing_object_data_asset_is_reported(self) -> None:
+        self.write("index.html", '<object data="media/missing.svg"></object>')
+
+        issues = validate_site(self.root)
+
+        self.assertEqual(len(issues), 1)
+        self.assertIn("missing local data", issues[0])
+
+    def test_external_video_poster_is_ignored(self) -> None:
+        self.write("index.html", '<video poster="https://cdn.example.com/preview.jpg"></video>')
+
+        self.assertEqual(validate_site(self.root), [])
+
+
 if __name__ == "__main__":
     unittest.main()

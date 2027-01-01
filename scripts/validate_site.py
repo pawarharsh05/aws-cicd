@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that local href, src, and srcset references in root HTML files exist."""
+"""Check local href, src, srcset, video poster, and object data references."""
 
 from __future__ import annotations
 
@@ -63,6 +63,10 @@ class AssetReferenceParser(HTMLParser):
                 self.references.extend(
                     ("srcset", candidate) for candidate in self._srcset_urls(value)
                 )
+            elif attribute == "poster" and tag == "video":
+                self.references.append(("poster", value.strip()))
+            elif attribute == "data" and tag == "object":
+                self.references.append(("data", value.strip()))
 
 
 def validate_site(root: Path) -> list[str]:
