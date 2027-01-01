@@ -23,7 +23,7 @@ python -m unittest discover -s tests -v
 python scripts/validate_site.py
 ```
 
-The validator checks local `href` and `src` references in root-level HTML files. External URLs are intentionally not fetched.
+The validator checks local `href`, `src`, `srcset`, video `poster`, and object `data` references in root-level HTML files. External URLs are intentionally not fetched.
 
 ## Change guidelines
 
